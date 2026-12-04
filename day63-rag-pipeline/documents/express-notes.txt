@@ -1,0 +1,12 @@
+Express.js is a web framework for Node.js.
+
+Middleware functions can access the request and response
+objects and the next middleware function.
+
+The express.json() middleware parses incoming JSON
+request bodies.
+
+GET is used to retrieve data.
+POST is used to create data.
+PUT is used to update data.
+DELETE is used to delete data.
