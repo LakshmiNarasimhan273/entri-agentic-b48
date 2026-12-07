@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PayFlow Admin — Payment Management Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="3"></rect>
+            <line x1="2" y1="10" x2="22" y2="10"></line>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">PayFlow</span>
+          <span class="brand-tag">Admin</span>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <p class="nav-section-label">Main Menu</p>
+        <button class="nav-item active" data-view="dashboard" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span>Dashboard Overview</span>
+        </button>
+        <button class="nav-item" data-view="transactions" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+          </svg>
+          <span>All Transactions</span>
+        </button>
+
+        <p class="nav-section-label">Quick Filters</p>
+        <button class="nav-item" data-status-shortcut="Successful" type="button">
+          <span class="nav-dot dot-success"></span>
+          <span>Successful Payments</span>
+        </button>
+        <button class="nav-item" data-status-shortcut="Pending" type="button">
+          <span class="nav-dot dot-pending"></span>
+          <span>Pending Payments</span>
+        </button>
+        <button class="nav-item" data-status-shortcut="Failed" type="button">
+          <span class="nav-dot dot-failed"></span>
+          <span>Failed Payments</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="resetDataBtn" class="btn-reset-data" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+          <span>Reset Sample Data</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" aria-label="Open navigation menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-title">Payment Overview</h1>
+            <p class="page-subtitle">Monitor revenue, track payment statuses, and manage transactions</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="openAddModalBtn" class="btn btn-primary" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>New Transaction</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- Dashboard Summary Cards -->
+        <section id="overviewSection" class="overview-section" aria-label="Dashboard Summary">
+          <div class="stats-grid">
+            <article class="stat-card stat-revenue">
+              <div class="stat-header">
+                <span class="stat-label">Total Revenue</span>
+                <span class="stat-icon icon-revenue" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="1" x2="12" y2="23"></line>
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                  </svg>
+                </span>
+              </div>
+              <p id="totalRevenueValue" class="stat-value">$0.00</p>
+              <p id="totalRevenueSub" class="stat-sub">From successful payments</p>
+            </article>
+
+            <article class="stat-card stat-success">
+              <div class="stat-header">
+                <span class="stat-label">Successful Payments</span>
+                <span class="stat-icon icon-success" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                  </svg>
+                </span>
+              </div>
+              <p id="successfulCountValue" class="stat-value">0</p>
+              <p id="successfulSub" class="stat-sub">0% of total transactions</p>
+            </article>
+
+            <article class="stat-card stat-pending">
+              <div class="stat-header">
+                <span class="stat-label">Pending Payments</span>
+                <span class="stat-icon icon-pending" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                </span>
+              </div>
+              <p id="pendingCountValue" class="stat-value">0</p>
+              <p id="pendingSub" class="stat-sub">$0.00 awaiting settlement</p>
+            </article>
+
+            <article class="stat-card stat-failed">
+              <div class="stat-header">
+                <span class="stat-label">Failed Payments</span>
+                <span class="stat-icon icon-failed" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="15" y1="9" x2="9" y2="15"></line>
+                    <line x1="9" y1="9" x2="15" y2="15"></line>
+                  </svg>
+                </span>
+              </div>
+              <p id="failedCountValue" class="stat-value">0</p>
+              <p id="failedSub" class="stat-sub">$0.00 unsuccessful volume</p>
+            </article>
+          </div>
+
+          <!-- Recent Transactions Panel -->
+          <section class="panel recent-panel" aria-label="Recent Transactions">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Recent Transactions</h2>
+                <p class="panel-subtitle">Latest 5 payment activities across all channels</p>
+              </div>
+              <span id="totalTransactionsBadge" class="count-badge">0 Total</span>
+            </div>
+            <div id="recentTransactionsList" class="recent-list">
+              <!-- Populated by JavaScript -->
+            </div>
+          </section>
+        </section>
+
+        <!-- Transaction Management Table Section -->
+        <section id="transactionsSection" class="panel table-panel" aria-label="Transaction Management">
+          <div class="panel-header table-header-bar">
+            <div>
+              <h2 class="panel-title">Transaction Management</h2>
+              <p id="tableResultCount" class="panel-subtitle">Showing 0 transactions</p>
+            </div>
+
+            <div class="controls-bar">
+              <div class="search-box">
+                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                  id="searchInput"
+                  type="search"
+                  placeholder="Search by customer or ID..."
+                  aria-label="Search transactions by customer name or transaction ID"
+                />
+              </div>
+
+              <select id="statusFilter" class="control-select" aria-label="Filter by payment status">
+                <option value="All">All Statuses</option>
+                <option value="Successful">Successful</option>
+                <option value="Pending">Pending</option>
+                <option value="Failed">Failed</option>
+              </select>
+
+              <select id="sortSelect" class="control-select" aria-label="Sort transactions">
+                <option value="date-desc">Sort: Newest First</option>
+                <option value="amount-desc">Amount: High to Low</option>
+                <option value="amount-asc">Amount: Low to High</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="transactions-table">
+              <thead>
+                <tr>
+                  <th>Transaction ID</th>
+                  <th>Customer Name</th>
+                  <th>Email</th>
+                  <th>Amount</th>
+                  <th>Payment Method</th>
+                  <th>Transaction Date</th>
+                  <th>Payment Status</th>
+                  <th class="th-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="transactionsTableBody">
+                <!-- Populated by JavaScript -->
+              </tbody>
+            </table>
+          </div>
+
+          <div id="emptyState" class="empty-state hidden">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <h3>No matching transactions found</h3>
+            <p>Try adjusting your search query or status filter, or add a new transaction.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Transaction Modal -->
+  <div id="addTransactionModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="addModalTitle" class="modal-title">Add New Transaction</h2>
+        <button class="icon-btn close-modal-btn" data-close-modal="addTransactionModal" type="button" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="addTransactionForm" class="modal-form" novalidate>
+        <div class="form-group">
+          <label for="customerNameInput">Customer Name <span class="required">*</span></label>
+          <input id="customerNameInput" name="customerName" type="text" placeholder="e.g. Sophia Martinez" required />
+          <span id="customerNameError" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="customerEmailInput">Customer Email <span class="required">*</span></label>
+          <input id="customerEmailInput" name="email" type="email" placeholder="e.g. sophia@example.com" required />
+          <span id="customerEmailError" class="field-error"></span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="amountInput">Amount (USD) <span class="required">*</span></label>
+            <input id="amountInput" name="amount" type="number" step="0.01" min="0.01" placeholder="0.00" required />
+            <span id="amountError" class="field-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="paymentMethodInput">Payment Method <span class="required">*</span></label>
+            <select id="paymentMethodInput" name="paymentMethod" required>
+              <option value="">Select method</option>
+              <option value="Credit Card">Credit Card</option>
+              <option value="Debit Card">Debit Card</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="UPI">UPI</option>
+              <option value="PayPal">PayPal</option>
+            </select>
+            <span id="paymentMethodError" class="field-error"></span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="transactionDateInput">Transaction Date <span class="required">*</span></label>
+            <input id="transactionDateInput" name="date" type="date" required />
+            <span id="transactionDateError" class="field-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="paymentStatusInput">Payment Status <span class="required">*</span></label>
+            <select id="paymentStatusInput" name="status" required>
+              <option value="Successful">Successful</option>
+              <option value="Pending">Pending</option>
+              <option value="Failed">Failed</option>
+            </select>
+            <span id="paymentStatusError" class="field-error"></span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-close-modal="addTransactionModal" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Create Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- View / Update Transaction Details Modal -->
+  <div id="detailsModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="detailsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="detailsModalTitle" class="modal-title">Transaction Details</h2>
+          <p id="detailsTransactionId" class="modal-subtitle">TXN-0000</p>
+        </div>
+        <button class="icon-btn close-modal-btn" data-close-modal="detailsModal" type="button" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="details-body">
+        <div class="details-amount-banner">
+          <span class="details-amount-label">Payment Amount</span>
+          <div class="details-amount-row">
+            <span id="detailsAmount" class="details-amount-value">$0.00</span>
+            <span id="detailsStatusBadge" class="status-badge">Successful</span>
+          </div>
+        </div>
+
+        <dl class="details-grid">
+          <div class="detail-item">
+            <dt>Customer Name</dt>
+            <dd id="detailsCustomerName">—</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Email Address</dt>
+            <dd id="detailsEmail">—</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Payment Method</dt>
+            <dd id="detailsMethod">—</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Transaction Date</dt>
+            <dd id="detailsDate">—</dd>
+          </div>
+        </dl>
+
+        <div class="status-update-box">
+          <label for="detailsStatusSelect">Update Payment Status</label>
+          <div class="status-update-controls">
+            <select id="detailsStatusSelect" class="control-select">
+              <option value="Successful">Successful</option>
+              <option value="Pending">Pending</option>
+              <option value="Failed">Failed</option>
+            </select>
+            <button id="saveStatusBtn" class="btn btn-primary" type="button">Save Status</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="detailsDeleteBtn" class="btn btn-danger-outline" type="button">Delete Transaction</button>
+        <button class="btn btn-secondary" data-close-modal="detailsModal" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteConfirmModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h2 id="deleteModalTitle" class="modal-title">Delete Transaction?</h2>
+        <button class="icon-btn close-modal-btn" data-close-modal="deleteConfirmModal" type="button" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="confirm-body">
+        <p>Are you sure you want to permanently delete transaction <strong id="deleteTargetId">TXN-0000</strong> for <strong id="deleteTargetName">Customer</strong>?</p>
+        <p class="confirm-warning">This action cannot be undone and dashboard statistics will update immediately.</p>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal="deleteConfirmModal" type="button">Cancel</button>
+        <button id="confirmDeleteBtn" class="btn btn-danger" type="button">Delete Transaction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
