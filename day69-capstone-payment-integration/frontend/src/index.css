@@ -1,0 +1,13 @@
+body {
+  background-color: #f4f7fb;
+  font-family: Arial, sans-serif;
+}
+
+.card {
+  border: none;
+  border-radius: 12px;
+}
+
+.card-body {
+  padding: 35px;
+}
